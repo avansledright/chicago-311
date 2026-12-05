@@ -11,7 +11,7 @@ from mcp.types import ToolAnnotations
 
 from . import client as c
 
-mcp = MCPServer("chicago-311", version="0.1.0")
+mcp = MCPServer("chicago-311", version="0.2.0")
 
 READ = ToolAnnotations(read_only_hint=True, open_world_hint=True)
 SUBMIT = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False,
@@ -137,7 +137,7 @@ def validate_request(service_code: str, description: str, lat: float | None = No
         d = _draft(**locals())
         problems = c.validate(d, c.get_service_definition(service_code), c.load_services())
         return {"ok": not problems, "problems": problems, "preview": _preview(d),
-                "api_key_configured": bool(_api_key())}
+                "api_key_status": c.api_key_status(_api_key())}
     except Exception as e:  # noqa: BLE001
         return _err(e)
 
@@ -168,6 +168,8 @@ def submit_request(service_code: str, description: str, user_confirmed: bool,
             return {"error": "Not submitted: validation failed.", "problems": problems}
         try:
             res = c.submit(d, key)
+        except c.SubmitOutcomeUnknown as e:
+            return {"error": str(e), "outcome": "unknown", "do_not_retry": True}
         except c.Chi311Error as e:
             if "api_key" in str(e):
                 return {"error": f"The city rejected the API key ({e}). A newly issued key stays "
@@ -181,7 +183,7 @@ def submit_request(service_code: str, description: str, user_confirmed: bool,
 
 @mcp.tool(annotations=READ)
 def get_request_status(id_or_token: str) -> Any:
-    """Look up a 311 request by SR number (e.g. SR26-02415672) or by the token
+    """Look up a 311 request by SR number (e.g. SR26-01234567) or by the token
     returned at submission."""
     try:
         return c.request_status(id_or_token)
@@ -189,13 +191,35 @@ def get_request_status(id_or_token: str) -> Any:
         return _err(e)
 
 
+LOCAL = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True,
+                        open_world_hint=False)
+
+
+@mcp.tool(annotations=LOCAL)
+def track_request(sr_number: str, label: str | None = None) -> Any:
+    """Add a request filed some other way (CHI311 app, website, phone call) to
+    this machine's list so list_my_requests follows it. Only touches a local
+    file; nothing is sent to the City besides a status lookup."""
+    try:
+        return c.track(sr_number, label)
+    except Exception as e:  # noqa: BLE001
+        return _err(e)
+
+
+@mcp.tool(annotations=LOCAL)
+def untrack_request(sr_number: str) -> Any:
+    """Stop following a request added with track_request (local list only)."""
+    return {"removed": c.untrack(sr_number)}
+
+
 @mcp.tool(annotations=READ)
 def list_my_requests(refresh_status: bool = False) -> Any:
-    """List requests submitted from this machine with this plugin, optionally
-    refreshing each one's current status from the city."""
+    """List requests submitted with this plugin plus ones added with
+    track_request, optionally refreshing each one's current status."""
     rows = c.my_requests()
     if not rows:
-        return {"requests": [], "note": "Nothing has been submitted from this machine yet."}
+        return {"requests": [], "note": "Nothing submitted or tracked on this machine yet. "
+                                        "Use track_request with an SR number to follow one."}
     if refresh_status:
         for r in rows:
             ident = r.get("service_request_id") or r.get("token")

@@ -27,7 +27,10 @@ import httpx
 
 DEFAULT_BASE = "https://chicago.spotreporters.com/open311/v2"
 CENSUS_URL = "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress"
-USER_AGENT = "chicago-311-plugin/0.1"
+# City open-data copy of every 311 request, including types Open311 does not
+# expose (e.g. Building Violation, Water Lead Test Kit Request).
+SOCRATA_URL = "https://data.cityofchicago.org/resource/v6vf-nfxy.json"
+USER_AGENT = "chicago-311-plugin/0.2"
 
 # Generous box around the city limits (O'Hare to the south lakefront).
 CHICAGO_BBOX = {"lat_min": 41.64, "lat_max": 42.03, "long_min": -87.95, "long_max": -87.52}
@@ -134,6 +137,9 @@ def search_services(query: str, services: list[dict], limit: int = 8) -> list[di
         if score:
             scored.append((score, s))
     scored.sort(key=lambda t: -t[0])
+    if scored:
+        floor = max(1, scored[0][0] / 3)
+        scored = [t for t in scored if t[0] >= floor]
     return [
         {
             "service_code": s["service_code"],
@@ -262,10 +268,42 @@ def request_status(id_or_token: str) -> dict:
             return {"token": ident, "status": "pending",
                     "note": "The city has not assigned an SR number to this token yet."}
         ident = tok[0]["service_request_id"]
-    rows = _get_json(f"requests/{ident}.json")
-    if not rows:
-        raise Chi311Error(f"No request found for {id_or_token}")
-    return rows[0]
+    try:
+        rows = _get_json(f"requests/{ident}.json")
+    except Chi311Error as e:
+        if "404" not in str(e):
+            raise
+        rows = []
+    if rows:
+        return rows[0]
+    row = _open_data_lookup(ident)
+    if row:
+        return row
+    raise Chi311Error(f"No request found for {id_or_token} in Open311 or the City's open data.")
+
+
+def _open_data_lookup(sr_number: str) -> dict | None:
+    if not re.fullmatch(r"SR\d{2}-\d{5,10}", sr_number.upper()):
+        return None
+    with _http() as c:
+        r = c.get(SOCRATA_URL, params={"sr_number": sr_number.upper()})
+    if r.status_code != 200 or not r.json():
+        return None
+    d = r.json()[0]
+    status = (d.get("status") or "").lower()
+    return {
+        "service_request_id": d.get("sr_number"),
+        "status": {"completed": "closed", "canceled": "closed"}.get(status, status),
+        "status_detail": d.get("status"),
+        "service_name": d.get("sr_type"),
+        "department": d.get("owner_department"),
+        "requested_datetime": d.get("created_date"),
+        "updated_datetime": d.get("last_modified_date"),
+        "closed_datetime": d.get("closed_date"),
+        "address": d.get("street_address"),
+        "duplicate_of": d.get("parent_sr_number") if d.get("duplicate") else None,
+        "source": "data.cityofchicago.org (this type is not exposed through Open311)",
+    }
 
 
 @dataclass
@@ -335,9 +373,52 @@ def build_form(draft: Draft, api_key: str) -> list[tuple[str, str]]:
     return form
 
 
+_KEY_STATUS: dict[str, tuple[str, float]] = {}
+KEY_RECHECK_SECONDS = 600  # re-probe inactive/unknown keys so activation is noticed
+
+
+def classify_key_probe(status_code: int, body: str) -> str:
+    if status_code == 403 and "api_key" in body:
+        return "inactive"
+    if 400 <= status_code < 500:
+        return "active"  # key accepted; the empty request itself was refused
+    return "unknown"     # 5xx, or anything unexpected
+
+
+def api_key_status(api_key: str | None) -> str:
+    """'missing', 'inactive', 'active' or 'unknown'. Probes with a POST carrying
+    only the key: no service_code, location or description, so it cannot
+    create a request. 'active' is cached for the process; other results are
+    re-checked after KEY_RECHECK_SECONDS."""
+    if not api_key:
+        return "missing"
+    cached = _KEY_STATUS.get(api_key)
+    if cached and (cached[0] == "active" or time.time() - cached[1] < KEY_RECHECK_SECONDS):
+        return cached[0]
+    try:
+        with _http() as c:
+            r = c.post(f"{base_url()}/requests.json", data={"api_key": api_key})
+        status = classify_key_probe(r.status_code, r.text)
+    except httpx.HTTPError:
+        status = "unknown"
+    _KEY_STATUS[api_key] = (status, time.time())
+    return status
+
+
+class SubmitOutcomeUnknown(Chi311Error):
+    """The POST may have reached the City but no answer came back."""
+
+
 def submit(draft: Draft, api_key: str) -> dict:
-    with _http() as c:
-        r = c.post(f"{base_url()}/requests.json", data=build_form(draft, api_key))
+    try:
+        with _http() as c:
+            r = c.post(f"{base_url()}/requests.json", data=build_form(draft, api_key))
+    except (httpx.TimeoutException, httpx.RemoteProtocolError, httpx.ReadError) as e:
+        _log_submission(draft, {}, outcome="unknown")
+        raise SubmitOutcomeUnknown(
+            f"No response from the City ({type(e).__name__}). The request may have been "
+            "created. Do not resubmit: check find_nearby_requests at this location first."
+        ) from e
     try:
         body = r.json()
     except ValueError:
@@ -355,9 +436,16 @@ def _log_path() -> Path:
     return DATA_DIR / "submitted.jsonl"
 
 
-def _log_submission(draft: Draft, result: dict) -> None:
+def _append_log(entry: dict) -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    entry = {
+    with _log_path().open("a") as f:
+        f.write(json.dumps(entry) + "\n")
+
+
+def _log_submission(draft: Draft, result: dict, outcome: str = "submitted") -> None:
+    _append_log({
+        "origin": "plugin",
+        "outcome": outcome,
         "submitted_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "service_code": draft.service_code,
         "description": draft.description,
@@ -366,9 +454,37 @@ def _log_submission(draft: Draft, result: dict) -> None:
         "long": draft.long,
         "service_request_id": result.get("service_request_id"),
         "token": result.get("token"),
+    })
+
+
+def track(sr_number: str, label: str | None = None) -> dict:
+    """Add a request filed elsewhere (app, website, phone) to the local list."""
+    sr = sr_number.strip().upper()
+    if not re.fullmatch(r"SR\d{2}-\d{5,10}", sr):
+        raise Chi311Error(f"{sr_number!r} is not an SR number (expected e.g. SR26-00000002).")
+    if any(r.get("service_request_id") == sr for r in my_requests()):
+        return {"service_request_id": sr, "already_tracked": True}
+    current = request_status(sr)  # also proves it exists
+    entry = {
+        "origin": "tracked",
+        "tracked_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "service_request_id": sr,
+        "service_name": current.get("service_name"),
+        "address": current.get("address"),
+        "label": label,
     }
-    with _log_path().open("a") as f:
-        f.write(json.dumps(entry) + "\n")
+    _append_log(entry)
+    return {**entry, "status": current.get("status")}
+
+
+def untrack(sr_number: str) -> bool:
+    sr = sr_number.strip().upper()
+    rows = my_requests()
+    keep = [r for r in rows if not (r.get("origin") == "tracked" and r.get("service_request_id") == sr)]
+    if len(keep) == len(rows):
+        return False
+    _log_path().write_text("".join(json.dumps(r) + "\n" for r in keep))
+    return True
 
 
 def my_requests() -> list[dict]:

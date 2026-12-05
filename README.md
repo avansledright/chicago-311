@@ -48,7 +48,7 @@ When you describe a problem, Claude walks through these steps:
    description for you, and waits for an explicit **yes**.
 7. **Submits** and gives you the SR number.
 
-Later, ask *"what's the status of SR26-02415672?"* or *"any updates on my 311
+Later, ask *"what's the status of SR26-01234567?"* or *"any updates on my 311
 requests?"*. Requests you file are logged locally in
 `~/.local/share/chi311/submitted.jsonl`.
 
@@ -70,8 +70,9 @@ Safeguards in the code, not just the instructions:
 | `find_nearby_requests` | Open requests of the same type within N metres |
 | `validate_request` | Dry run: the exact payload plus any problems, nothing sent |
 | `submit_request` | Files the request (needs an API key) |
-| `get_request_status` | Status by SR number or submission token |
-| `list_my_requests` | Requests filed from this machine, with refreshed status |
+| `get_request_status` | Status by SR number or submission token (falls back to City open data) |
+| `track_request` / `untrack_request` | Follow a request filed elsewhere (app, website, phone) by SR number |
+| `list_my_requests` | Requests filed or tracked on this machine, with refreshed status |
 
 ---
 
@@ -171,6 +172,16 @@ Anonymous requests are allowed: leave these unset.
   if sent, it must be `cityofchicago.org`.
 - `GET /tokens/{token}.json` maps a submission token to its SR number once
   the City assigns one.
+- Some request types (Building Violation, Water Lead Test Kit Request, info
+  calls) are **not exposed through Open311** and return 404.
+  `get_request_status` then falls back to the City's open-data copy of all
+  311 requests ([`v6vf-nfxy`](https://data.cityofchicago.org/resource/v6vf-nfxy.json)).
+- There is no lookup by email or name: you need the SR number from the
+  CHI311 confirmation email.
+- A newly issued key is rejected (403) until the City activates it.
+  `validate_request` reports `api_key_status` (`missing` / `inactive` /
+  `active`) by sending the key alone, with no service code or location, so no
+  request can be created.
 
 ## Development
 

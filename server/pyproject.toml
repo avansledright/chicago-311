@@ -1,6 +1,6 @@
 [project]
 name = "chi311-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "MCP server for submitting and tracking City of Chicago 311 service requests (Open311 GeoReport v2)"
 requires-python = ">=3.10"
 dependencies = ["mcp>=2.3,<3", "httpx>=0.27"]

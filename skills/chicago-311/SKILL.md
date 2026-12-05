@@ -80,23 +80,33 @@ at a time, not a form.
    `user_confirmed: true`. Report the SR number (or the token if the city
    hasn't assigned one yet) and that they can ask you for its status later.
 
-If `validate_request` reports `api_key_configured: false`, the plugin cannot
-submit. Say so before asking for the final yes, and offer the fallback:
+If `validate_request` reports `api_key_status` other than `active`
+(`missing`, or `inactive` for a key the City has not yet activated), the
+plugin cannot submit. Say so before asking for the final yes, and offer the fallback:
 give them the finished summary (service type, address, answers, description)
 ready to paste into https://311.chicago.gov or read out when calling 311.
 
 ## Checking status
 
 - An SR number or token → `get_request_status`. Report status, last update
-  and any `status_notes` in a sentence or two.
+  and any `status_notes` in a sentence or two. Some types (building
+  violations, water lead test kits) only exist in the City's open data, which
+  can lag the 311 system by a day.
+- The API cannot search by email or name. If someone asks about "my request"
+  without an SR number, ask for it (it's in the CHI311 confirmation email),
+  or search near their address with `find_nearby_requests`.
 - "What did I file?" / "Any updates on my requests?" →
   `list_my_requests` with `refresh_status: true`.
+- Someone gives an SR number from the app, website or a phone call and wants
+  it followed → `track_request` (optionally with a short label like "alley
+  rats"). `untrack_request` removes it.
 
 ## Things not to do
 
 - Never submit without the step-8 confirmation, and never submit the same
-  report twice (check `list_my_requests` if a retry is tempting after an
-  error — the first attempt may have gone through).
+  report twice. If `submit_request` returns `do_not_retry`, the City may
+  already have the request: run `find_nearby_requests` at that location and
+  tell the person what you found instead of resubmitting.
 - Don't invent attribute values, locations, or details to get past
   validation. Ask.
 - Don't file on someone else's behalf with their contact info unless they gave
