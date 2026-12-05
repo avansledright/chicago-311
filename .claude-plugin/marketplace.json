@@ -1,0 +1,14 @@
+{
+  "name": "chicago-311",
+  "owner": {
+    "name": "Aaron VanSledright",
+    "url": "https://github.com/avansledright"
+  },
+  "plugins": [
+    {
+      "name": "chicago-311",
+      "source": "./",
+      "description": "File and track City of Chicago 311 service requests."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "chicago-311": {
+      "command": "uv",
+      "args": ["run", "--quiet", "--directory", "${CLAUDE_PLUGIN_ROOT}/server", "chi311-mcp"],
+      "env": {
+        "CHI311_API_KEY": "${CHI311_API_KEY:-}",
+        "CHI311_EMAIL": "${CHI311_EMAIL:-}",
+        "CHI311_FIRST_NAME": "${CHI311_FIRST_NAME:-}",
+        "CHI311_LAST_NAME": "${CHI311_LAST_NAME:-}",
+        "CHI311_PHONE": "${CHI311_PHONE:-}"
+      }
+    }
+  }
+}

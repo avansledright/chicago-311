@@ -1,0 +1,18 @@
+{
+  "name": "chicago-311",
+  "version": "0.1.0",
+  "description": "File and track City of Chicago 311 service requests (potholes, streetlights, rats, graffiti, abandoned cars and 120+ more) through the city's Open311 API.",
+  "author": {
+    "name": "Aaron VanSledright",
+    "url": "https://github.com/avansledright"
+  },
+  "keywords": [
+    "chicago",
+    "311",
+    "open311",
+    "civic"
+  ],
+  "homepage": "https://github.com/avansledright/chicago-311",
+  "repository": "https://github.com/avansledright/chicago-311",
+  "license": "MIT"
+}
