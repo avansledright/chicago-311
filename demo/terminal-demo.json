@@ -1,0 +1,188 @@
+[
+ {
+  "type": "title",
+  "text": "Chicago 311 for Claude",
+  "sub": "File and track City of Chicago 311 requests by just describing the problem"
+ },
+ {
+  "type": "title",
+  "text": "1 · Install (Claude Code)",
+  "sub": "Two commands. No key needed to look things up."
+ },
+ {
+  "type": "command",
+  "text": "/plugin marketplace add avansledright/chicago-311",
+  "result": "Added marketplace: chicago-311"
+ },
+ {
+  "type": "command",
+  "text": "/plugin install chicago-311@chicago-311",
+  "result": "✓ Installed chicago-311. Plugin is now active."
+ },
+ {
+  "type": "title",
+  "text": "2 · Report a problem",
+  "sub": "It checks whether someone already reported it"
+ },
+ {
+  "type": "user",
+  "text": "There's a big pothole in the curb lane in front of 121 N LaSalle St, it's been there about a week. Can you report it to 311?"
+ },
+ {
+  "type": "tool",
+  "name": "Skill",
+  "args": "chicago-311",
+  "result": "Loaded the chicago-311 skill"
+ },
+ {
+  "type": "tool",
+  "name": "search_services",
+  "args": "query: \"pothole in street\"",
+  "result": "Pothole in Street Complaint (CDOT)"
+ },
+ {
+  "type": "tool",
+  "name": "geocode_address",
+  "args": "address: \"121 N LaSalle St, Chicago, IL\"",
+  "result": "121 N La Salle St, Chicago, IL 60602 · inside Chicago: yes"
+ },
+ {
+  "type": "tool",
+  "name": "get_service",
+  "args": "service_code: \"4fd3b656e750846c53000004\"",
+  "result": "Pothole in Street Complaint: 2 questions, 1 required"
+ },
+ {
+  "type": "tool",
+  "name": "find_nearby_requests",
+  "args": "lat: 41.883378, long: -87.632335",
+  "result": "1 open nearby: SR26-02362641, 121 N Lasalle St (42 m away)"
+ },
+ {
+  "type": "assistant",
+  "text": "Someone already reported this one, so I haven't filed anything yet.\n\n**Existing open request: SR26-02362641**\n- Pothole in Street Complaint (CDOT), at 121 N LaSalle St\n- Filed Nov 26, 2026, about 9 days ago, which matches your \"about a week\"\n- About 42 m from your address, still open, and the city hasn't updated it since the day it was filed\n\nThe city merges duplicate reports, and extra ones can slow repairs down. Your options:\n\n1. **Track the existing request (recommended).** I'll follow SR26-02362641 and can tell you when its status changes or it's closed.\n2. **File a new report anyway.** If you think it's a different pothole, I'd file it as \"Curb Lane\" in front of 121 N LaSalle St and show you a preview before sending.\n\nIf you choose 2, it would help to know about how big or deep the pothole is and whether you want updates by email or prefer to stay anonymous."
+ },
+ {
+  "type": "user",
+  "text": "Oh, it's probably the same one. What's the status of that existing request?"
+ },
+ {
+  "type": "tool",
+  "name": "get_request_status",
+  "args": "id_or_token: \"SR26-02362641\"",
+  "result": "SR26-02362641 · open · Pothole in Street Complaint"
+ },
+ {
+  "type": "assistant",
+  "text": "SR26-02362641 is still **open**. It was filed on Nov 26 at about 4:56 AM Chicago time, and the city hasn't updated it since. That means it's in CDOT's queue but has no crew notes or progress yet. The city doesn't give an estimated repair date.\n\nI can track it for you, which saves it on this computer. Whenever you ask \"any updates on my 311 requests?\", I'll check its latest status. Want me to?"
+ },
+ {
+  "type": "title",
+  "text": "3 · Track it",
+  "sub": "Saved on your computer; ask for updates any time"
+ },
+ {
+  "type": "user",
+  "text": "Keep an eye on that one for me."
+ },
+ {
+  "type": "tool",
+  "name": "track_request",
+  "args": "sr_number: \"SR26-02362641\", label: \"LaSalle pothole\"",
+  "result": "Tracking SR26-02362641 as \"LaSalle pothole\""
+ },
+ {
+  "type": "assistant",
+  "text": "I'm now tracking SR26-02362641 as \"LaSalle pothole\" at 121 N LaSalle St. It's still open.\n\nI won't get notified when it changes, so ask me something like \"any updates on my 311 requests?\" and I'll check the latest status. If it gets closed but the pothole is still there, I can file a new report then."
+ },
+ {
+  "type": "user",
+  "text": "Any updates on my 311 requests?"
+ },
+ {
+  "type": "tool",
+  "name": "list_my_requests",
+  "args": "refresh_status: true",
+  "result": "1 tracked · LaSalle pothole: open"
+ },
+ {
+  "type": "assistant",
+  "text": "Nothing new yet. **LaSalle pothole** (SR26-02362641, 121 N LaSalle St) is still **open**, and the city hasn't added any crew notes. It's the only request I'm tracking."
+ },
+ {
+  "type": "clear"
+ },
+ {
+  "type": "title",
+  "text": "4 · A new report",
+  "sub": "The City's own questions, then a preview. Nothing is sent without your yes."
+ },
+ {
+  "type": "user",
+  "text": "Someone spray-painted graffiti all over the mailbox on the corner by 50 W Washington St. Can you get the city to clean it?"
+ },
+ {
+  "type": "tool",
+  "name": "Skill",
+  "args": "chicago-311",
+  "result": "Loaded the chicago-311 skill"
+ },
+ {
+  "type": "tool",
+  "name": "search_services",
+  "args": "query: \"graffiti on mailbox\"",
+  "result": "Graffiti Removal Request (Streets and Sanitation)"
+ },
+ {
+  "type": "tool",
+  "name": "geocode_address",
+  "args": "address: \"50 W Washington St, Chicago, IL\"",
+  "result": "50 W Washington St, Chicago, IL 60602 · inside Chicago: yes"
+ },
+ {
+  "type": "tool",
+  "name": "get_service",
+  "args": "service_code: \"65ccf6e1e07c0bf41100fbd9\"",
+  "result": "Graffiti Removal Request: 5 questions, 5 required"
+ },
+ {
+  "type": "tool",
+  "name": "find_nearby_requests",
+  "args": "lat: 41.883271, long: -87.629614",
+  "result": "No open requests nearby (436 recent requests checked)"
+ },
+ {
+  "type": "assistant",
+  "text": "I can file this with the City's Graffiti Removal program. 50 W Washington St geocodes inside Chicago (the Daley Center block), and nobody has an open graffiti request within 150 m. I checked all 436 graffiti requests from the last 90 days.\n\nThe city has a \"Mail Box\" category, so I'll use that. I'm also assuming two things, so correct me if either is wrong:\n- **Surface:** painted metal, since it's a standard blue USPS box.\n- **Height:** under 6 ft.\n\nI need a few answers before I can draft it:\n\n1. **Which corner** is the mailbox on? For example, \"NE corner of Washington & Clark\" or \"Washington & Dearborn.\" This tells the crew exactly where to go.\n2. **What does the graffiti look like?** For example, tags, colours, and whether it covers the whole box or just one side.\n3. **Is any of it hateful or profane?** The city asks this because it moves those reports up the queue.\n4. **Contact info:** do you want city updates by email, or should I file it anonymously?\n\nUSPS owns the mailboxes, so the city could close the request and pass it to them. If that happens, you can report it to USPS at 1-800-ASK-USPS or usps.com/help."
+ },
+ {
+  "type": "user",
+  "text": "NE corner of Washington and Clark. Black spray-paint tags all over the front of the box, nothing offensive. Anonymous is fine."
+ },
+ {
+  "type": "tool",
+  "name": "geocode_address",
+  "args": "address: \"W Washington St & N Clark St, Chicago, IL\"",
+  "result": "W Washington St & N Clark St, Chicago, IL 60602 · inside Chicago: yes"
+ },
+ {
+  "type": "tool",
+  "name": "validate_request",
+  "args": "service_code: \"65ccf6e1e07c0bf41100fbd9\"",
+  "result": "Passed the City's checks"
+ },
+ {
+  "type": "assistant",
+  "text": "I couldn't file this with the City for you. My 311 connection has no City API key set up, so it can't submit anything. The request passed the City's checks, though, so it's ready for you to paste into **https://311.chicago.gov** or read out if you call **311**. It takes about a minute.\n\n> **Graffiti Removal Request** (Streets and Sanitation)\n> 📍 NE corner of W Washington St & N Clark St (near 50 W Washington St), Chicago, IL 60602 (41.8832, -87.6309)\n> - **Description of graffiti:** Black spray-paint tags all over the front of the mailbox\n> - **Where is it located:** Mail Box\n> - **Surface:** Metal - Painted\n> - **Over 6 ft from the ground:** No\n> - **Hateful, profane, or on a church/school:** No\n>\n> **Description:** Black spray-paint tags covering the front of the blue USPS mailbox on the NE corner of W Washington St and N Clark St (in front of the Daley Center, 50 W Washington). Nothing offensive.\n>\n> **Contact:** Anonymous\n\nI wrote the description from what you told me, so change anything you like. As of today there's no open graffiti request at that spot, so this won't be a duplicate.\n\nAfter you file, send me the SR number (it starts with \"SR26-\") and I can track it and tell you when it's closed. If the City closes it because USPS owns the box, report it to USPS at 1-800-ASK-USPS or usps.com/help."
+ },
+ {
+  "type": "title",
+  "text": "Submitting needs a City API key",
+  "sub": "Request one at chicago.spotreporters.com/open311 · details in the README"
+ },
+ {
+  "type": "title",
+  "text": "github.com/avansledright/chicago-311",
+  "sub": "Not affiliated with the City of Chicago · For emergencies call 911"
+ }
+]
