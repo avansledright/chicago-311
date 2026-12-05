@@ -2,22 +2,39 @@
   "manifest_version": "0.4",
   "name": "chicago-311",
   "display_name": "Chicago 311",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "File and track City of Chicago 311 service requests (potholes, streetlights, rats, graffiti, abandoned cars and 120+ more).",
   "long_description": "Independent client for the City of Chicago's public Open311 API; not affiliated with the City. Finds the right service type, asks the City's questions, checks for duplicates nearby, previews the request, and submits only after you confirm. Looking up and tracking requests works without a key; submitting needs a City-issued Open311 API key. For emergencies call 911.",
-  "author": { "name": "Aaron VanSledright", "url": "https://github.com/avansledright" },
-  "repository": { "type": "git", "url": "https://github.com/avansledright/chicago-311" },
+  "author": {
+    "name": "Aaron VanSledright",
+    "url": "https://github.com/avansledright"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/avansledright/chicago-311"
+  },
   "homepage": "https://github.com/avansledright/chicago-311",
   "documentation": "https://github.com/avansledright/chicago-311#readme",
   "support": "https://github.com/avansledright/chicago-311/issues",
   "license": "MIT",
-  "keywords": ["chicago", "311", "open311", "civic"],
+  "keywords": [
+    "chicago",
+    "311",
+    "open311",
+    "civic"
+  ],
   "server": {
     "type": "uv",
     "entry_point": "chi311_mcp/server.py",
     "mcp_config": {
       "command": "uv",
-      "args": ["run", "--quiet", "--directory", "${__dirname}", "chi311-mcp"],
+      "args": [
+        "run",
+        "--quiet",
+        "--directory",
+        "${__dirname}",
+        "chi311-mcp"
+      ],
       "env": {
         "CHI311_API_KEY": "${user_config.api_key}",
         "CHI311_EMAIL": "${user_config.email}",
@@ -28,27 +45,97 @@
     }
   },
   "tools": [
-    { "name": "search_services", "description": "Find the right 311 service type for a problem" },
-    { "name": "list_services", "description": "List all 311 service types" },
-    { "name": "get_service", "description": "The City's questions for a service type" },
-    { "name": "geocode_address", "description": "Address to coordinates, with a city-limits check" },
-    { "name": "find_nearby_requests", "description": "Open requests of the same type nearby (duplicate check)" },
-    { "name": "validate_request", "description": "Dry run: exact payload and problems, nothing sent" },
-    { "name": "submit_request", "description": "File the request (needs an API key and your confirmation)" },
-    { "name": "get_request_status", "description": "Status by SR number or token" },
-    { "name": "track_request", "description": "Follow a request filed via app, web or phone" },
-    { "name": "untrack_request", "description": "Stop following a tracked request" },
-    { "name": "list_my_requests", "description": "Requests filed or tracked on this computer" }
+    {
+      "name": "search_services",
+      "description": "Find the right 311 service type for a problem"
+    },
+    {
+      "name": "list_services",
+      "description": "List all 311 service types"
+    },
+    {
+      "name": "get_service",
+      "description": "The City's questions for a service type"
+    },
+    {
+      "name": "geocode_address",
+      "description": "Address to coordinates, with a city-limits check"
+    },
+    {
+      "name": "find_nearby_requests",
+      "description": "Open requests of the same type nearby (duplicate check)"
+    },
+    {
+      "name": "validate_request",
+      "description": "Dry run: exact payload and problems, nothing sent"
+    },
+    {
+      "name": "submit_request",
+      "description": "File the request (needs an API key and your confirmation)"
+    },
+    {
+      "name": "get_request_status",
+      "description": "Status by SR number or token"
+    },
+    {
+      "name": "track_request",
+      "description": "Follow a request filed via app, web or phone"
+    },
+    {
+      "name": "untrack_request",
+      "description": "Stop following a tracked request"
+    },
+    {
+      "name": "list_my_requests",
+      "description": "Requests filed or tracked on this computer"
+    }
   ],
   "user_config": {
     "api_key": {
-      "type": "string", "title": "Open311 API key", "sensitive": true, "required": false, "default": "",
+      "type": "string",
+      "title": "Open311 API key",
+      "sensitive": true,
+      "required": false,
+      "default": "",
       "description": "Needed only to submit. Request one at https://chicago.spotreporters.com/open311/v2/apps/new; it works once the City activates it."
     },
-    "email": { "type": "string", "title": "Email (optional)", "required": false, "default": "", "description": "Lets the City send you status updates. Leave blank to file anonymously." },
-    "first_name": { "type": "string", "title": "First name (optional)", "required": false, "default": "", "description": "Sent with requests if set." },
-    "last_name": { "type": "string", "title": "Last name (optional)", "required": false, "default": "", "description": "Sent with requests if set." },
-    "phone": { "type": "string", "title": "Phone (optional)", "required": false, "default": "", "description": "Sent with requests if set." }
+    "email": {
+      "type": "string",
+      "title": "Email (optional)",
+      "required": false,
+      "default": "",
+      "description": "Lets the City send you status updates. Leave blank to file anonymously."
+    },
+    "first_name": {
+      "type": "string",
+      "title": "First name (optional)",
+      "required": false,
+      "default": "",
+      "description": "Sent with requests if set."
+    },
+    "last_name": {
+      "type": "string",
+      "title": "Last name (optional)",
+      "required": false,
+      "default": "",
+      "description": "Sent with requests if set."
+    },
+    "phone": {
+      "type": "string",
+      "title": "Phone (optional)",
+      "required": false,
+      "default": "",
+      "description": "Sent with requests if set."
+    }
   },
-  "compatibility": { "platforms": ["darwin", "win32", "linux"], "runtimes": { "python": ">=3.10" } }
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "python": ">=3.10"
+    }
+  }
 }

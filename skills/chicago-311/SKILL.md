@@ -97,9 +97,13 @@ ready to paste into https://311.chicago.gov or read out when calling 311.
   or search near their address with `find_nearby_requests`.
 - "What did I file?" / "Any updates on my requests?" →
   `list_my_requests` with `refresh_status: true`.
-- Someone gives an SR number from the app, website or a phone call and wants
-  it followed → `track_request` (optionally with a short label like "alley
-  rats"). `untrack_request` removes it.
+- "Keep an eye on it", "follow it", "watch that one", "let me know when it's
+  fixed", or an SR number from the app, website or a phone call they want
+  followed → `track_request` (optionally with a short label like "alley
+  rats"). Use it, not a reminder or scheduled job: tracking is saved on this
+  computer and survives restarts, and `list_my_requests` with
+  `refresh_status: true` shows every tracked request's latest status
+  whenever they ask. `untrack_request` removes one.
 
 ## Things not to do
 

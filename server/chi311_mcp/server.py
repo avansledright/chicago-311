@@ -11,7 +11,7 @@ from mcp.types import ToolAnnotations
 
 from . import client as c
 
-mcp = MCPServer("chicago-311", version="0.2.0")
+mcp = MCPServer("chicago-311", version="0.2.1")
 
 READ = ToolAnnotations(read_only_hint=True, open_world_hint=True)
 SUBMIT = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False,
