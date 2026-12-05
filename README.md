@@ -94,6 +94,25 @@ Restart Claude Code, then try: *"Is there already a pothole reported near
 Everything except submitting works immediately, with no key and no sign-up:
 finding service types, the City's questions, duplicate checks, status lookups.
 
+### Claude desktop app
+
+1. Download `chicago-311-<version>.mcpb` and `chicago-311-skill.zip` from the
+   [latest release](https://github.com/avansledright/chicago-311/releases/latest).
+2. **Install the extension:** double-click the `.mcpb` file, or drag it into
+   *Settings → Extensions*. Fill in the optional fields: your API key (if you
+   have one) and contact details for status updates.
+3. **Add the skill:** *Settings → Capabilities → Skills → Upload skill*, and
+   choose `chicago-311-skill.zip`.
+4. Start a new chat: *"Is there already a pothole reported near 121 N LaSalle?"*
+
+The extension runs on your computer. It uses `uv`, which the desktop app
+manages; this bundle format is still marked experimental in the MCPB spec.
+claude.ai on the web and the mobile apps can't run local extensions; a hosted
+connector for those isn't available yet.
+
+To build the desktop files yourself: `./scripts/build-desktop.sh` (needs
+`node`/`npx` and `zip`). The output goes in `dist/`.
+
 ---
 
 ## Getting an API key (needed to submit)
