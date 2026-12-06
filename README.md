@@ -3,6 +3,11 @@
 A [Claude Code](https://claude.com/claude-code) plugin for filing and tracking
 **City of Chicago 311 service requests** in plain conversation.
 
+[![Watch the 3-minute demo: install, report a pothole, track it, file a new request, get an API key](https://img.youtube.com/vi/oHVVvc5ws9U/maxresdefault.jpg)](https://www.youtube.com/watch?v=oHVVvc5ws9U)
+
+▶ **[Watch the 3-minute demo](https://www.youtube.com/watch?v=oHVVvc5ws9U)**: install, report a pothole,
+track it, file a new request, and get an API key.
+
 > **You:** there's a huge pothole in front of 1535 S Halsted, been there two weeks
 >
 > **Claude:** That's a *Pothole in Street Complaint* (CDOT). Is it in the traffic
