@@ -128,6 +128,8 @@ read out on a 311 call.
    if the City's site is down). Accepting them is a legally binding agreement.
    Key points:
    - You need a **privacy policy** that discloses collecting personal info.
+     This project's is [PRIVACY.md](PRIVACY.md). If you register your own
+     key for a fork, publish your own.
    - You must **tell users when the app changes their words** (the skill
      does this in its preview).
    - **No implied City endorsement**, and no use of the City seal.
@@ -217,6 +219,12 @@ curl -s https://chicago.spotreporters.com/open311/v2/services.json > server/test
 
 To try a local checkout instead of the GitHub version:
 `/plugin marketplace add /path/to/chicago-311`.
+
+## Privacy
+
+The plugin runs on your computer and sends nothing to its author. See
+[PRIVACY.md](PRIVACY.md) for what goes to the City and the Census geocoder, and
+what stays on your computer.
 
 ## License
 

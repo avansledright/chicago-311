@@ -1,0 +1,106 @@
+{
+  "voice": "af_heart",
+  "speed": 1.0,
+  "_doc": "Each scene is a list of lines. 'after' = text that must be on screen before the line starts (tied to the recording in session3). 'say' overrides what the voice reads; 'text' is the subtitle.",
+  "scenes": {
+    "intro": [
+      {
+        "text": "This is Chicago 311 for Claude: an open-source plugin that lets you report problems to the City of Chicago, like potholes, broken streetlights, rats, or graffiti, just by describing them."
+      }
+    ],
+    "install": [
+      {
+        "text": "Setup is two commands in Claude Code. Add the marketplace from GitHub, then install the plugin."
+      },
+      {
+        "text": "Looking things up works right away, with no sign-up.",
+        "after": "Installed chicago-311"
+      }
+    ],
+    "pothole": [
+      {
+        "text": "Let's report a pothole in front of City Hall."
+      },
+      {
+        "text": "Claude picks the right city service, confirms the address is inside Chicago, and looks for existing reports nearby.",
+        "after": "Skill(chicago-311"
+      },
+      {
+        "text": "Someone already reported this one, nine days ago. So instead of filing a duplicate, Claude suggests tracking that report.",
+        "after": "SR26-02362641"
+      },
+      {
+        "text": "It also prepares a ready-to-paste version, because submitting directly needs a city API key.",
+        "after": "ready to paste"
+      }
+    ],
+    "status": [
+      {
+        "text": "Asking for the status pulls the latest from the city."
+      },
+      {
+        "text": "Still open, with no crew notes yet.",
+        "after": "is still open"
+      }
+    ],
+    "track": [
+      {
+        "text": "Tracking saves it on this computer, so it's still there next time.",
+        "after": "now tracking"
+      }
+    ],
+    "updates": [
+      {
+        "text": "And whenever you ask for updates, it checks every request you're following.",
+        "after": "No updates"
+      }
+    ],
+    "graffiti": [
+      {
+        "text": "Now something new: graffiti on a mailbox downtown."
+      },
+      {
+        "text": "There's no existing report, so Claude asks the city's own questions for this kind of request.",
+        "after": "I need a couple of details"
+      }
+    ],
+    "answers": [
+      {
+        "text": "With the answers in, the request is checked against the city's rules and shown as a preview.",
+        "after": "Graffiti Removal Request (Streets"
+      },
+      {
+        "text": "Claude says when it wrote the description for you, and nothing is ever submitted without your clear yes.",
+        "after": "I wrote the description"
+      }
+    ],
+    "apikey": [
+      {
+        "slide": "form",
+        "text": "To let Claude submit for you, get a free Open311 API key from the City. Fill in this form: an app name, your contact details, and the terms."
+      },
+      {
+        "slide": "activate",
+        "text": "New keys start out inactive. Email the City's 311 team to ask for activation. Until then, you still get the ready-to-paste version."
+      },
+      {
+        "slide": "save",
+        "text": "Then save the key in a file only you can read, or set it as an environment variable, and restart Claude Code."
+      },
+      {
+        "slide": "save",
+        "text": "After that, Claude can file the request itself, once you've said yes to the preview."
+      }
+    ],
+    "outro": [
+      {
+        "text": "Everything else is in the readme, at github.com/avansledright/chicago-311.",
+        "say": "Everything else is in the readme, at github dot com slash [A](/ˈA/) van sledright slash chicago dash three one one."
+      },
+      {
+        "text": "This project isn't affiliated with the City of Chicago. For emergencies, always call 911.",
+        "say": "This project isn't affiliated with the City of Chicago. For emergencies, always call nine one one."
+      }
+    ]
+  }
+}
